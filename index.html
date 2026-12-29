@@ -129,7 +129,7 @@ function luuLich() {
 }
 
 async function gui(tin) {
-  if (!CAU_HINH.noiNhan) { nhac('Đây là bản demo nên câu trả lời chưa được gửi đi đâu.'); return; }
+  if (!CAU_HINH.noiNhan) { console.warn('Chưa có noiNhan, câu trả lời chưa được gửi:', tin); return; }
   try {
     const kq = await fetch(CAU_HINH.noiNhan, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(tin) });
     if (!kq.ok) throw new Error(kq.status);
