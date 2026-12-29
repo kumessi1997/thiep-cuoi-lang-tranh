@@ -3,13 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2e7db">
 <title>Thiệp cưới Minh Anh và Quốc Huy</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="Thiệp cưới online có hình động phong cách tranh dân gian.">
 <style>
-  html,body{margin:0;height:100%;background:#1f1a17;overflow:hidden}
-  #khung{position:relative;margin:auto;width:min(100vw,calc(100dvh*390/844));aspect-ratio:390/844;top:50%;transform:translateY(-50%);container-type:inline-size;background:#f2e8d3}
-  canvas{width:100%;height:100%;display:block;touch-action:none}
+  html,body{margin:0;height:100%;background-color:#f2e7db;overflow:hidden}
+  body{transition:background-color .35s}
+  #khung{position:relative;margin:auto;width:min(100vw,calc(100dvh*390/844));aspect-ratio:390/844;top:50%;transform:translateY(-50%);container-type:inline-size}
+  /* Khung 390x844 giữ chỗ cho chữ và nút; nền được vẽ tràn ra hai bên, tới 600 điểm */
+  canvas{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(100vw,calc(100dvh*600/844));height:100%;display:block;touch-action:none}
   /* Nằm khít trên ô "Lời chúc" của màn đóng triện (tọa độ thiết kế 390x844) */
   #loi{position:absolute;left:calc(28/390*100%);top:calc(632/844*100%);width:calc(334/390*100%);height:calc(88/844*100%);box-sizing:border-box;padding:1cqw 2.5cqw;border:0;border-radius:4px;background:#fffaee;color:#1f1a17;font:500 max(16px,4.1cqw)/1.55 "Be Vietnam Pro",system-ui,sans-serif;resize:none}
   #loi:focus-visible{outline:3px solid #c4200f}
@@ -34,7 +37,7 @@
 <script>
 // ===== Sửa phần này =====
 const CAU_HINH = {
-  tepRiv: 'thiep-cuoi.riv',
+  tepRiv: 'thiep-cuoi.riv?v=2',
   tieuDeLich: 'Đám cưới Minh Anh và Quốc Huy',
   batDau: '20271010T080000', ketThuc: '20271010T140000',   // giờ Việt Nam
   diaChi: 'Đình làng Đông Hồ, Thuận Thành, Bắc Ninh',        // địa chỉ đầy đủ, dùng cho nút Chỉ đường và lịch
@@ -65,7 +68,7 @@ async function taiThiep(url, tong) {
 const baoTin = t => { $('bao').textContent = t; $('bao').hidden = !t; };
 
 let r;
-taiThiep(CAU_HINH.tepRiv, 5055197).then(moThiep, () => { $('tai').hidden = true; baoTin('Chưa tải được thiệp. Bạn kiểm tra mạng rồi mở lại trang nhé.'); });
+taiThiep(CAU_HINH.tepRiv, 5057928).then(moThiep, () => { $('tai').hidden = true; baoTin('Chưa tải được thiệp. Bạn kiểm tra mạng rồi mở lại trang nhé.'); });
 
 function moThiep(buffer) { r = new rive.Rive({
   buffer, canvas: $('thiep'), artboard: 'Thiep', stateMachines: 'May',
@@ -85,6 +88,16 @@ function moThiep(buffer) { r = new rive.Rive({
     const cuon = vm.number('cuon');
     const xetO = () => { loi.hidden = Math.abs(cuon.value + 2532) > 1; };
     cuon.on(xetO); xetO();
+
+    // Màu quanh thiệp (thanh trạng thái, thanh địa chỉ) theo màn đang xem
+    const MAU = ['#f2e7db', '#fcbf18', '#104438', '#f2e7db', '#4a0c0a'];
+    let man = 0;
+    cuon.on(() => {
+      const m = Math.max(0, Math.min(4, Math.round(-cuon.value / 844)));
+      if (m === man) return;
+      man = m; document.documentElement.style.backgroundColor = document.body.style.backgroundColor = MAU[m];
+      document.querySelector('meta[name=theme-color]').content = MAU[m];
+    });
     loi.addEventListener('input', () => { vm.string('loiChuc').value = loi.value.trim(); });
     vm.trigger('vietLoiChuc').on(() => loi.focus());
 
