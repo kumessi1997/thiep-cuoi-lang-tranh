@@ -37,7 +37,7 @@
 <script>
 // ===== Sửa phần này =====
 const CAU_HINH = {
-  tepRiv: 'thiep-cuoi.riv?v=2',
+  tepRiv: 'thiep-cuoi.riv?v=3',
   tieuDeLich: 'Đám cưới Minh Anh và Quốc Huy',
   batDau: '20271010T080000', ketThuc: '20271010T140000',   // giờ Việt Nam
   diaChi: 'Đình làng Đông Hồ, Thuận Thành, Bắc Ninh',        // địa chỉ đầy đủ, dùng cho nút Chỉ đường và lịch
@@ -68,7 +68,7 @@ async function taiThiep(url, tong) {
 const baoTin = t => { $('bao').textContent = t; $('bao').hidden = !t; };
 
 let r;
-taiThiep(CAU_HINH.tepRiv, 5057928).then(moThiep, () => { $('tai').hidden = true; baoTin('Chưa tải được thiệp. Bạn kiểm tra mạng rồi mở lại trang nhé.'); });
+taiThiep(CAU_HINH.tepRiv, 5264248).then(moThiep, () => { $('tai').hidden = true; baoTin('Chưa tải được thiệp. Bạn kiểm tra mạng rồi mở lại trang nhé.'); });
 
 function moThiep(buffer) { r = new rive.Rive({
   buffer, canvas: $('thiep'), artboard: 'Thiep', stateMachines: 'May',
