@@ -32,6 +32,11 @@
   #tai b{display:block;height:100%;width:0;background:#c4200f}
   #nhac{position:absolute;left:16px;right:16px;bottom:20px;padding:12px 16px;border-radius:8px;background:#1f1a17;color:#fff6e4;font:500 15px/1.45 system-ui,sans-serif;text-align:center}
   #nhac a{color:#ffc93c}
+  /* Vùng bấm 44px, hình tròn 34px */
+  #tieng{position:absolute;top:2px;right:2px;width:44px;height:44px;padding:5px;border:0;background:none;color:#1f1a17;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #tieng svg{display:block;width:34px;height:34px;border-radius:50%;background:#fff6e4d9;padding:7px;box-sizing:border-box}
+  #tieng:focus-visible{outline:3px solid #c4200f;border-radius:50%}
+  #tieng[aria-pressed=true] .tat,#tieng[aria-pressed=false] .bat{display:none}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -39,6 +44,7 @@
 <main id="khung">
   <canvas id="thiep" aria-label="Thiệp cưới có hình động, vuốt lên để mở"></canvas>
   <textarea id="loi" hidden maxlength="160" aria-label="Lời chúc" placeholder="Vài chữ mừng cô dâu chú rể"></textarea>
+  <button id="tieng" type="button" hidden aria-label="Nhạc" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M11 5 6 9H3v6h3l5 4z"/><path class="bat" d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/><path class="tat" d="m16 9 6 6M22 9l-6 6"/></svg></button>
   <p id="bao" hidden></p>
   <div id="tai" role="status"><span id="phanTram">Đang mở thiệp</span><i><b id="thanh"></b></i></div>
   <div id="nhac" role="status" hidden></div>
@@ -77,6 +83,48 @@ async function taiThiep(url, tong) {
 }
 const baoTin = t => { $('bao').textContent = t; $('bao').hidden = !t; };
 
+// Nhạc: tự chạy khi khách vuốt mở phong bao; bật tắt bằng dòng chữ ở phong bao hoặc nút loa.
+// Trình duyệt chỉ cho phát tiếng sau khi khách chạm, nên lần chạm đầu tiên "mở khoá" sẵn tệp nhạc.
+function noiNhac(vm) {
+  const VAO_LAI = 8.94;                    // đầu một câu nhạc, sau các tiếng động lúc mở phong bao
+  const a = new Audio('nhac.m4a?v=1'), tieng = vm.boolean('batTieng'), nut = $('tieng');
+  let khoa = true, daMo = false, tuTat = false;
+  a.preload = 'auto';
+  const chay = () => { if (tieng.value && a.paused && !document.hidden) a.play().catch(() => {}); };
+  const cham = () => {
+    if (khoa) { khoa = false; if (!tieng.value) { a.play().catch(() => {}); a.pause(); } }
+    chay();
+  };
+  for (const t of ['touchend', 'pointerup', 'keydown']) addEventListener(t, cham, true);
+  // Chạm dòng "Chạm vào đây nghe trống kèn" ở phong bao. Công tắc trong tệp Rive có lúc không nhận, nên chờ một nhịp rồi tự đổi
+  let nhan = null;
+  const cv = $('thiep');
+  cv.addEventListener('pointerdown', e => { nhan = { x: e.clientX, y: e.clientY, cu: tieng.value }; });
+  cv.addEventListener('pointerup', e => {
+    const n = nhan, b = $('khung').getBoundingClientRect(); nhan = null;
+    if (daMo || !n || Math.hypot(e.clientX - n.x, e.clientY - n.y) > 10) return;
+    const y = (e.clientY - b.top) / b.height * 844, x = (e.clientX - b.left) / b.width * 390;
+    if (y > 762 && y < 806 && x > 40 && x < 350) setTimeout(() => { if (!daMo && tieng.value === n.cu) tieng.value = !n.cu; }, 120);
+  });
+  tieng.on(() => {
+    nut.hidden = false;
+    nut.setAttribute('aria-pressed', tieng.value);
+    if (!tieng.value) { a.pause(); tuTat = true; return; }
+    if (!daMo && a.currentTime < VAO_LAI) a.currentTime = VAO_LAI;
+    chay();
+  });
+  vm.trigger('moThiep').on(() => {
+    if (daMo) return;
+    daMo = true; nut.hidden = false;
+    if (tuTat && !tieng.value) return;
+    a.currentTime = 0; tieng.value = true; nut.setAttribute('aria-pressed', 'true'); chay();
+  });
+  a.onended = () => { a.currentTime = VAO_LAI; chay(); };
+  nut.onclick = () => { tieng.value = !tieng.value; };
+  document.addEventListener('visibilitychange', () => document.hidden ? a.pause() : chay());
+  window.nhacNen = a;
+}
+
 let r;
 taiThiep(CAU_HINH.tepRiv, 5264248).then(moThiep, () => { $('tai').hidden = true; baoTin('Chưa tải được thiệp. Bạn kiểm tra mạng rồi mở lại trang nhé.'); });
 
@@ -97,7 +145,7 @@ function moThiep(buffer) { r = new rive.Rive({
     addEventListener('message', e => {
       if (e.origin === location.origin && typeof e.data?.tenKhach === 'string') vm.string('tenKhach').value = e.data.tenKhach.slice(0, 60);
     });
-    if (parent !== window) parent.postMessage('thiep-san-sang', location.origin);
+    if (parent !== window) parent.postMessage('thiep-san-sang', location.origin); else noiNhac(vm);
 
     // Ô gõ thật chỉ hiện khi trang đóng triện đã đứng yên
     const cuon = vm.number('cuon');
