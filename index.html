@@ -83,6 +83,11 @@ function moThiep(buffer) { r = new rive.Rive({
 
     const khach = new URLSearchParams(location.search).get('to');
     if (khach) vm.string('tenKhach').value = khach.slice(0, 60);
+    // Trang tao-link.html nhúng thiệp này để xem trước và gửi tên khách sang
+    addEventListener('message', e => {
+      if (e.origin === location.origin && typeof e.data?.tenKhach === 'string') vm.string('tenKhach').value = e.data.tenKhach.slice(0, 60);
+    });
+    if (parent !== window) parent.postMessage('thiep-san-sang', location.origin);
 
     // Ô gõ thật chỉ hiện khi trang đóng triện đã đứng yên
     const cuon = vm.number('cuon');

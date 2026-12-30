@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f2e7db">
+<title>Tạo link mời khách</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Yeseva+One&display=swap">
+<style>
+  :root{--giay:#f2e7db;--trang:#fffaf2;--muc:#1f1a17;--nhat:#6b5d52;--do:#b81d0e;--luc:#104438;--vang:#fcbf18;--vien:#d9c8b4}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--giay);color:var(--muc);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif}
+  main{max-width:1060px;margin:0 auto;padding:28px 16px 110px;display:grid;grid-template-columns:minmax(0,1fr);gap:0 48px}
+  main>*{min-width:0}
+  #xem{margin-top:28px;text-align:center}
+  #xem .khung{width:min(260px,72vw);aspect-ratio:390/700;margin:0 auto;border-radius:18px;overflow:hidden;border:1.5px solid var(--vien);background:var(--giay)}
+  #xem iframe{display:block;border:0;width:100%;aspect-ratio:390/844;pointer-events:none}
+  #xem .hang{justify-content:center}
+  #xem p{margin-top:10px;overflow-wrap:anywhere}
+  @media(min-width:860px){
+    main{grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:auto auto 1fr}
+    #xem{grid-column:2;grid-row:1/4;margin:0;position:sticky;top:24px;align-self:start}
+    #xem .khung{width:min(320px,calc((100dvh - 170px)*390/844));aspect-ratio:390/844}
+    .rong{grid-column:1}
+  }
+  fieldset{border:0;margin:0 0 16px;padding:0;display:flex;gap:4px;border-bottom:1.5px solid var(--vien)}
+  fieldset label{margin:0 0 -1.5px;padding:10px 14px;min-height:44px;cursor:pointer;color:var(--nhat);border-bottom:3px solid transparent}
+  fieldset input{position:absolute;opacity:0;pointer-events:none}
+  fieldset label:has(:checked){color:var(--do);border-color:var(--do)}
+  fieldset label:has(:focus-visible){outline:3px solid var(--vang);outline-offset:-3px}
+  h1{font:400 34px/1.2 "Yeseva One",Georgia,serif;color:var(--do);margin:0 0 6px;text-wrap:balance}
+  h2{font-size:18px;margin:0}
+  p{margin:0}.phu{color:var(--nhat);font-size:14px}
+  section{margin-top:28px}
+  label{display:block;font-weight:600;margin-bottom:6px}
+  textarea,input[type=search],input[type=text]{width:100%;font:inherit;color:inherit;background:var(--trang);border:1.5px solid var(--vien);border-radius:8px;padding:12px}
+  textarea{resize:vertical;min-height:96px;display:block}
+  :focus-visible{outline:3px solid var(--vang);outline-offset:2px}
+  button,.nut{font:600 15px/1.2 "Be Vietnam Pro",system-ui,sans-serif;min-height:44px;padding:10px 16px;border-radius:8px;border:1.5px solid var(--muc);background:var(--trang);color:var(--muc);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+  .chinh{background:var(--do);border-color:var(--do);color:#fff}
+  .hang{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+  details{margin-top:28px;border-top:1.5px solid var(--vien);border-bottom:1.5px solid var(--vien);padding:12px 0}
+  summary{font-weight:600;cursor:pointer;min-height:32px}details textarea{margin:8px 0}
+  .dau{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin-bottom:10px}
+  ul{list-style:none;margin:12px 0 0;padding:0}
+  li{border-top:1.5px solid var(--vien);padding:14px 0}
+  .ten{font-size:18px;font-weight:700;overflow-wrap:anywhere;flex:1;min-width:0}
+  .tren{display:flex;gap:12px;align-items:flex-start}
+  .gui{display:flex;align-items:center;gap:8px;margin:0;font-weight:400;font-size:14px;white-space:nowrap;min-height:28px;cursor:pointer}
+  .gui input{width:20px;height:20px;accent-color:var(--luc)}
+  li.roi .ten{color:var(--luc)}
+  .xoa{border-color:transparent;background:none;color:var(--do);margin-left:auto;padding-inline:8px}
+  .trong{padding:28px 0;color:var(--nhat)}
+  #bao{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--muc);color:#fff;border-radius:8px;padding:10px 16px;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100vw - 32px)}
+  #bao button{background:none;border:0;color:var(--vang);padding:0;min-height:32px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <header class="rong">
+    <h1>Tạo link mời khách</h1>
+    <p>Điền tên khách, mỗi người sẽ có một link thiệp hiện đúng tên mình.</p>
+  </header>
+
+  <section class="rong">
+    <form id="them">
+      <fieldset>
+        <label><input type="radio" name="kieu" value="mot" checked>Từng khách</label>
+        <label><input type="radio" name="kieu" value="nhieu">Theo danh sách</label>
+      </fieldset>
+      <div id="k-mot">
+        <label for="o-mot">Tên khách</label>
+        <input type="text" id="o-mot" maxlength="60" autocomplete="off" placeholder="Anh Nam" aria-describedby="nhac-mot">
+        <p class="phu" id="nhac-mot" style="margin-top:6px">Ghi luôn cách xưng hô, ví dụ "Gia đình cô Hoa". Thiệp hiện đúng như bạn gõ.</p>
+      </div>
+      <div id="k-nhieu" hidden>
+        <label for="o-ten">Danh sách khách, mỗi người một dòng</label>
+        <textarea id="o-ten" rows="7" placeholder="Anh Nam&#10;Gia đình cô Hoa&#10;Vợ chồng bạn Tú" aria-describedby="nhac-ten"></textarea>
+        <p class="phu" id="nhac-ten" style="margin-top:6px">Dán danh sách vào đây, hoặc chọn tệp Excel (.xlsx), CSV. Tên lấy từ tệp sẽ hiện ra để bạn sửa trước khi tạo link.</p>
+      </div>
+      <div class="hang"><button class="chinh" id="tao">Tạo link</button><button type="button" id="chon-tep" hidden>Chọn tệp</button><input type="file" id="tep" accept=".xlsx,.csv,.txt,.tsv" hidden></div>
+    </form>
+  </section>
+
+  <aside id="xem" aria-label="Xem trước thiệp">
+    <div class="khung"><iframe id="thiep" title="Thiệp xem trước" tabindex="-1"></iframe></div>
+    <p class="phu" id="xem-ten"></p>
+    <div class="hang"><a class="nut" id="mo-thiep" target="_blank" rel="noopener">Mở cả thiệp</a></div>
+  </aside>
+
+  <div class="rong">
+  <details>
+    <summary>Lời nhắn gửi kèm link</summary>
+    <textarea id="o-loi" rows="4" aria-label="Lời nhắn gửi kèm link"></textarea>
+    <p class="phu">{ten} sẽ thành tên khách, {link} thành link thiệp.</p>
+    <div class="hang"><button type="button" id="loi-goc">Dùng lại lời mẫu</button></div>
+  </details>
+
+  <section>
+    <div class="dau"><h2>Danh sách khách</h2><p class="phu" id="dem"></p></div>
+    <input type="search" id="tim" placeholder="Tìm tên khách" aria-label="Tìm tên khách">
+    <ul id="ds"></ul>
+    <p class="trong" id="trong"></p>
+    <div class="hang" id="cuoi"><button type="button" id="chep-het">Chép tất cả link</button><button type="button" id="tai-ve">Tải về máy (mở bằng Excel)</button></div>
+    <p class="phu" style="margin-top:14px">Danh sách chỉ lưu trong trình duyệt của máy này, máy khác không thấy. Xoá dữ liệu trình duyệt là mất, nên thỉnh thoảng hãy tải về để giữ.</p>
+  </section>
+  </div>
+</main>
+<div id="bao" role="status" hidden><span></span><button type="button" hidden>Hoàn tác</button></div>
+
+<script>
+const LINK_THIEP = 'https://kumessi1997.github.io/thiep-cuoi-lang-tranh/';
+const LOI_MAU = 'Thân mời {ten} đến chung vui cùng Minh Anh và Quốc Huy trong ngày cưới. Mời mở thiệp ở đây nhé:\n{link}';
+const DAI = 60, KHO = 'thiep-cuoi-khach', KHO_LOI = 'thiep-cuoi-loi-nhan';
+const $ = id => document.getElementById(id);
+const doc = (k, macDinh) => { try { return JSON.parse(localStorage.getItem(k)) ?? macDinh; } catch { return macDinh; } };
+const ghi = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { bao('Trình duyệt không cho lưu. Hãy tắt chế độ ẩn danh, hoặc tải danh sách về trước khi đóng trang.'); return false; } };
+let khach = doc(KHO, []);
+
+const gon = s => s.normalize('NFC').replace(/\s+/g, ' ').trim();
+const khoa = s => s.toLocaleLowerCase('vi');
+// Mã hoá cả tên để Zalo, Messenger không cắt link giữa chừng
+const linkCua = ten => LINK_THIEP + '?to=' + encodeURIComponent(ten).replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase()).replace(/%20/g, '+');
+const loiCua = ten => { const l = $('o-loi').value, link = linkCua(ten); const s = l.replace(/\{ten\}/g, () => ten).replace(/\{link\}/g, () => link); return l.includes('{link}') ? s : s + '\n' + link; };
+
+let hen;
+function bao(chu, hoanTac) {
+  const b = $('bao'), nut = b.querySelector('button');
+  b.querySelector('span').textContent = chu; nut.hidden = !hoanTac;
+  nut.onclick = () => { b.hidden = true; hoanTac(); };
+  b.hidden = false; clearTimeout(hen); hen = setTimeout(() => b.hidden = true, hoanTac ? 7000 : 3500);
+}
+async function chep(chu, xong) {
+  try { await navigator.clipboard.writeText(chu); }
+  catch {
+    const t = document.createElement('textarea'); t.value = chu; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select();
+    const duoc = document.execCommand('copy'); t.remove();
+    if (!duoc) { prompt('Không tự chép được. Bạn chép tay ở đây:', chu); return; }
+  }
+  bao(xong);
+}
+const luu = () => { ghi(KHO, khach); ve(); };
+const nut = (chu, viec, lop = '') => { const b = document.createElement('button'); b.type = 'button'; b.textContent = chu; b.className = lop; b.onclick = viec; return b; };
+
+function dong(k) {
+  const li = document.createElement('li'); li.className = k.gui ? 'roi' : '';
+  const tren = document.createElement('div'); tren.className = 'tren';
+  const ten = document.createElement('div'); ten.className = 'ten'; ten.textContent = k.ten;
+  const nhan = document.createElement('label'); nhan.className = 'gui';
+  const o = document.createElement('input'); o.type = 'checkbox'; o.checked = k.gui; o.setAttribute('aria-label', 'Đã gửi cho ' + k.ten);
+  o.onchange = () => { k.gui = o.checked; li.className = k.gui ? 'roi' : ''; ghi(KHO, khach); dem(); };
+  nhan.append(o, 'Đã gửi'); tren.append(ten, nhan);
+  const hang = document.createElement('div'); hang.className = 'hang';
+  if (navigator.share && matchMedia('(pointer:coarse)').matches)
+    hang.append(nut('Gửi', async () => { try { await navigator.share({ text: loiCua(k.ten) }); k.gui = true; luu(); } catch (e) { if (e.name !== 'AbortError') chep(loiCua(k.ten), 'Đã chép lời mời ' + k.ten); } }, 'chinh'));
+  hang.append(nut('Chép lời mời', () => chep(loiCua(k.ten), 'Đã chép lời mời ' + k.ten)), nut('Chép link', () => chep(linkCua(k.ten), 'Đã chép link của ' + k.ten)));
+  hang.append(nut('Xem trước', () => { xemTen(k.ten); $('xem').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }), nut('Xoá', () => { const i = khach.indexOf(k); khach.splice(i, 1); luu(); bao('Đã xoá ' + k.ten, () => { khach.splice(i, 0, k); luu(); }); }, 'xoa'));
+  li.append(tren, hang); return li;
+}
+function dem() { const g = khach.filter(k => k.gui).length; $('dem').textContent = khach.length ? `${khach.length} khách, đã gửi ${g}` : ''; }
+function ve() {
+  const q = khoa(gon($('tim').value)), loc = khach.filter(k => khoa(k.ten).includes(q));
+  $('ds').replaceChildren(...loc.map(dong)); dem();
+  $('tim').hidden = khach.length < 6 && !q; $('cuoi').hidden = !khach.length;
+  $('trong').hidden = loc.length > 0;
+  $('trong').textContent = khach.length ? 'Không có khách nào khớp tên này.' : 'Chưa có khách nào. Điền tên ở trên rồi bấm Tạo link.';
+}
+// ---- Xem trước: nhúng chính tấm thiệp, đổi tên ngay khi gõ
+const CUNG_CHO = location.protocol !== 'file:', KHUNG = $('thiep');
+let tenXem = '', sanSang = false, henXem;
+function xemTen(ten) {
+  tenXem = ten || (khach[0] ? khach[0].ten : 'Tên khách');
+  $('xem-ten').textContent = 'Phong bao của ' + tenXem;
+  if (!ten && !khach.length) $('xem-ten').textContent = 'Tên khách sẽ hiện ở đầu phong bao';
+  $('mo-thiep').href = linkCua(tenXem);
+  if (sanSang) KHUNG.contentWindow.postMessage({ tenKhach: tenXem }, location.origin);
+  else if (!CUNG_CHO) { clearTimeout(henXem); henXem = setTimeout(() => KHUNG.src = linkCua(tenXem), 900); }
+}
+addEventListener('message', e => {
+  if (e.source !== KHUNG.contentWindow || e.origin !== location.origin || e.data !== 'thiep-san-sang') return;
+  sanSang = true; xemTen(tenXem);
+});
+
+// ---- Danh sách: dán từ Excel, hoặc đọc tệp .xlsx / .csv ngay trong trình duyệt
+function docCsv(s) {
+  const dau = s.split(/\r?\n/, 1)[0], tach = ['\t', ';', ','].sort((a, b) => dau.split(b).length - dau.split(a).length)[0];
+  const bang = [[]]; let o = '', trong = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (trong) { if (c === '"') { if (s[i + 1] === '"') { o += c; i++; } else trong = false; } else o += c; }
+    else if (c === '"' && !o) trong = true;
+    else if (c === tach || c === '\n') { bang.at(-1).push(o); o = ''; if (c === '\n') bang.push([]); }
+    else if (c !== '\r') o += c;
+  }
+  bang.at(-1).push(o); return bang;
+}
+async function docXlsx(buf) {
+  const v = new DataView(buf), b = new Uint8Array(buf), chu = new TextDecoder(); let e = buf.byteLength - 22;
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('zip');
+  const muc = {}; let p = v.getUint32(e + 16, true);
+  for (let n = v.getUint16(e + 10, true); n--;) {
+    const d = v.getUint16(p + 28, true);
+    muc[chu.decode(b.subarray(p + 46, p + 46 + d))] = [v.getUint16(p + 10, true), v.getUint32(p + 20, true), v.getUint32(p + 42, true)];
+    p += 46 + d + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+  }
+  const xml = async ten => {
+    const [kieu, dai, vt] = muc[ten], dau = vt + 30 + v.getUint16(vt + 26, true) + v.getUint16(vt + 28, true), nen = b.subarray(dau, dau + dai);
+    const s = kieu ? await new Response(new Blob([nen]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text() : chu.decode(nen);
+    return new DOMParser().parseFromString(s, 'text/xml');
+  };
+  const the = (x, t) => [...x.getElementsByTagNameNS('*', t)];
+  const loi = x => the(x, 't').filter(t => t.parentNode.localName !== 'rPh').map(t => t.textContent).join('');
+  const chung = muc['xl/sharedStrings.xml'] ? the(await xml('xl/sharedStrings.xml'), 'si').map(loi) : [];
+  const trang = Object.keys(muc).filter(t => /^xl\/worksheets\/[^/]+\.xml$/.test(t)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+  for (const t of trang) {
+    const bang = the(await xml(t), 'row').map(h => {
+      const d = [];
+      the(h, 'c').forEach((c, i) => {
+        const cot = (c.getAttribute('r') || '').replace(/\d/g, ''), k = cot ? [...cot].reduce((a, x) => a * 26 + x.charCodeAt(0) - 64, 0) - 1 : i;
+        const gt = the(c, 'v')[0]?.textContent ?? '', loai = c.getAttribute('t');
+        d[k] = loai === 's' ? chung[+gt] ?? '' : loai === 'inlineStr' ? loi(c) : gt;
+      });
+      return Array.from(d, x => x ?? '');
+    });
+    if (bang.some(h => h.some(o => /\p{L}/u.test(o)))) return bang;
+  }
+  return [];
+}
+// Tìm cột tên; có cột xưng hô hoặc cột họ riêng thì ghép vào trước tên
+function layTen(bang) {
+  const chuan = o => khoa(gon(o)).replace(/[:*]/g, '').trim();
+  const TEN = [/^(họ (và |& ?)?tên|tên( khách( mời)?)?|khách mời|khách|tên người nhận)$/, /^(họ (và )?tên|tên|khách mời) /];
+  for (const [i, h] of bang.slice(0, 15).entries()) {
+    const d = h.map(chuan); let c = -1;
+    for (const r of TEN) if (c < 0) c = d.findIndex(o => r.test(o));
+    if (c < 0) continue;
+    const truoc = [d.findIndex(o => /^(cách )?(xưng hô|danh xưng)$/.test(o)), d.findIndex(o => /^họ( (và )?(tên )?(đệm|lót))?$/.test(o))].filter(x => x >= 0 && x !== c);
+    return bang.slice(i + 1).filter(h => gon(h[c] ?? '')).map(h => gon([...truoc, c].map(x => h[x] ?? '').join(' ')));
+  }
+  let cot = 0, nhieu = -1;
+  for (let c = 0; c < Math.max(0, ...bang.map(h => h.length)); c++) {
+    const n = bang.filter(h => /\p{L}/u.test(h[c] ?? '')).length;
+    if (n > nhieu) { nhieu = n; cot = c; }
+  }
+  return bang.map(h => gon(h[cot] ?? '')).filter(t => /\p{L}/u.test(t));
+}
+const boSo = s => gon(s).replace(/^(\d+\s*[.)]|[-•*])\s+/, '');
+const cacDong = () => $('o-ten').value.split(/\r?\n/).map(boSo).filter(Boolean);
+const laNhieu = () => document.querySelector('[name=kieu]:checked').value === 'nhieu';
+function doiO() {
+  const nhieu = laNhieu(), n = nhieu ? cacDong().length : 0;
+  $('tao').textContent = n > 1 ? `Tạo ${n} link` : 'Tạo link';
+  $('k-mot').hidden = nhieu; $('k-nhieu').hidden = $('chon-tep').hidden = !nhieu;
+  const o = $('o-ten'), dong = o.value.slice(0, o.selectionStart).split('\n').length - 1;
+  xemTen(nhieu ? boSo(o.value.split(/\r?\n/)[dong] || '') || cacDong()[0] : gon($('o-mot').value));
+}
+const themVao = ten => { const cu = $('o-ten').value.trimEnd(); $('o-ten').value = (cu ? cu + '\n' : '') + ten.join('\n'); doiO(); };
+$('them').onsubmit = e => {
+  e.preventDefault();
+  const nhieu = laNhieu(), o = $(nhieu ? 'o-ten' : 'o-mot');
+  const co = new Set(khach.map(k => khoa(k.ten))), moi = [], dai = []; let trung = 0;
+  for (const ten of nhieu ? cacDong() : [gon(o.value)].filter(Boolean)) {
+    if (ten.length > DAI) { dai.push(ten); continue; }
+    if (co.has(khoa(ten))) { trung++; continue; }
+    co.add(khoa(ten)); moi.push({ ten, gui: false });
+  }
+  if (!moi.length && !trung && !dai.length) { bao('Bạn chưa điền tên khách.'); o.focus(); return; }
+  khach = [...moi, ...khach]; $('tim').value = ''; o.value = dai.join('\n');
+  bao([moi.length && `Đã tạo ${moi.length} link`, trung && `${trung} tên đã có sẵn`, dai.length && `${dai.length} tên dài quá ${DAI} ký tự, bạn rút ngắn giúp`].filter(Boolean).join('. ') + '.');
+  luu(); doiO(); if (moi.length) xemTen(moi[0].ten);
+};
+$('o-ten').onkeydown = e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) $('them').requestSubmit(); };
+$('o-mot').oninput = $('o-ten').oninput = $('o-ten').onclick = $('o-ten').onkeyup = doiO;
+document.querySelectorAll('[name=kieu]').forEach(o => o.onchange = doiO);
+$('o-ten').onpaste = e => { const s = e.clipboardData.getData('text/plain'); if (s.includes('\t')) { e.preventDefault(); themVao(layTen(docCsv(s))); } };
+$('chon-tep').onclick = () => $('tep').click();
+$('tep').onchange = async () => {
+  const f = $('tep').files[0]; $('tep').value = ''; if (!f) return;
+  try {
+    const buf = await f.arrayBuffer(), b = new Uint8Array(buf); let bang;
+    if (b[0] === 0x50 && b[1] === 0x4b) bang = await docXlsx(buf);
+    else if (b[0] === 0xd0 && b[1] === 0xcf) { bao('Đây là tệp Excel đời cũ (.xls). Bạn lưu lại thành .xlsx rồi chọn lại nhé.'); return; }
+    else {
+      let s = new TextDecoder(b[0] === 0xff && b[1] === 0xfe ? 'utf-16le' : 'utf-8').decode(buf);
+      if (s.includes('\ufffd')) s = new TextDecoder('windows-1258').decode(buf);
+      bang = /\.txt$/i.test(f.name) && !s.includes('\t') ? s.split(/\r?\n/).map(d => [d]) : docCsv(s);
+    }
+    const ten = layTen(bang);
+    if (!ten.length) { bao('Không tìm thấy tên khách trong tệp này.'); return; }
+    themVao(ten); bao(`Đã lấy ${ten.length} tên từ tệp. Bạn xem lại rồi bấm tạo link.`);
+  } catch { bao('Không đọc được tệp này. Bạn thử chép cột tên rồi dán vào ô danh sách.'); }
+};
+$('tim').oninput = ve;
+$('o-loi').value = doc(KHO_LOI, LOI_MAU);
+$('o-loi').oninput = () => ghi(KHO_LOI, $('o-loi').value);
+$('loi-goc').onclick = () => { $('o-loi').value = LOI_MAU; ghi(KHO_LOI, LOI_MAU); };
+$('chep-het').onclick = () => chep(khach.map(k => k.ten + '\n' + linkCua(k.ten)).join('\n\n'), `Đã chép ${khach.length} link`);
+$('tai-ve').onclick = () => {
+  const o = s => '"' + (/^[=+\-@]/.test(s) ? "'" + s : s).replace(/"/g, '""') + '"';
+  const csv = '\ufeff' + [['Tên khách', 'Link thiệp', 'Đã gửi'], ...khach.map(k => [k.ten, linkCua(k.ten), k.gui ? 'Rồi' : 'Chưa'])].map(d => d.map(o).join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'danh-sach-khach-moi.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+addEventListener('storage', e => { if (e.key === KHO) { khach = doc(KHO, []); ve(); } });
+ve(); doiO();
+if (CUNG_CHO) KHUNG.src = './?to=' + encodeURIComponent(tenXem);
+</script>
+</body>
+</html>
